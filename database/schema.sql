@@ -12,12 +12,13 @@ CREATE TABLE members (
     email VARCHAR(150) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     formation_id  INT NOT NULL,
-    createdAt DATETIME,
+    createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(formation_id) REFERENCES formations(id)
+    ON DELETE RESTRICT
 );
 CREATE TABLE connexions(
     id INT PRIMARY KEY AUTO_INCREMENT,
     membre_id INT NOT NULL,
-    FOREIGN KEY(membre_id) REFERENCES members(id),
-    date_connexion DATETIME
-)
+    FOREIGN KEY(membre_id) REFERENCES members(id) ON DELETE CASCADE,
+    date_connexion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
