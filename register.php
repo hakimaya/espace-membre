@@ -2,6 +2,63 @@
 require_once __DIR__ . '/config/database.php';
 $stm = $pdo->query("SELECT id,name FROM formations");
 $formations = $stm->fetchAll(PDO::FETCH_ASSOC);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST')
+{
+    try {
+        $name = trim($_POST['name'] ?? '');
+        $prenom = trim($_POST['prenom'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+        $formation_id = $_POST['formation_id'] ?? '';
+
+        if (empty($name) || empty($prenom) || empty($email) || empty($password) || empty($formation_id))
+        {
+            echo "Veuillez remplir tous les champs";
+        }
+        elseif (!filter_var($email, FILTER_VALIDATE_EMAIL))
+        {
+            echo "Entrez un email valide";
+        }
+        elseif (strlen($password) < 8)
+        {
+            echo "Le mot de passe doit contenir au minimum 8 caractères";
+        }
+        elseif (!in_array($formation_id, array_column($formations, 'id')))
+        {
+            echo "Formation invalide";
+        }
+        else
+        {
+            $password_hash = password_hash($password, PASSWORD_DEFAULT);
+
+            $stm = $pdo->prepare("INSERT INTO members (name,prenom,email,password_hash,formation_id)
+            VALUES (:name,:prenom,:email,:password_hash,:formation_id)");
+
+            $stm->execute([
+                'name' => $name,
+                'prenom' => $prenom,
+                'email' => $email,
+                'password_hash' => $password_hash,
+                'formation_id' => $formation_id
+            ]);
+
+            header('Location: login.php');
+            exit;
+        }
+    }
+    catch (PDOException $e)
+    {
+        if (($e->errorInfo[1] ?? null) == 1062)
+        {
+            echo "Cet email est déjà utilisé";
+        }
+        else
+        {
+            echo "Une erreur est survenue";
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
